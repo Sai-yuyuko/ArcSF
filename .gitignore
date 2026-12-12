@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+public/sql-wasm*.wasm
+
+# Personal Arcaea local save files (never commit player saves!)
+/st3
+/st3_*
+*.st3
+*.db
+*.sqlite
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

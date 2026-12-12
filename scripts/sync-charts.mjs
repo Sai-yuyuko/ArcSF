@@ -140,7 +140,12 @@ async function main() {
 
   const output = {
     schemaVersion: 1,
-    source: 'Arcaea Fan Wiki (Miraheze, CC BY-SA 4.0)',
+    source: 'Arcaea Fan Wiki (Miraheze)',
+    sourceUrl: 'https://arcaea.miraheze.org/',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    modifications:
+      'Merged Songlist, ChartConstant, NoteCounts, and Packlist; excluded PST/PRS; mapped ratingClassAlias=1 to INS; normalized songId keys; omitted artwork/credit fields.',
     gameVersion: latestVersion,
     generatedAt: ccRes.timestamp,
     syncedAt: new Date().toISOString(),

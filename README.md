@@ -57,9 +57,10 @@ npm run sync-charts
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. The included workflow (`.github/workflows/deploy.yml`) automatically tests, builds with the correct repository base path, and deploys to GitHub Pages.
 
-## Data Sources & Attribution
+## Data Sources & Licensing
 
-- Chart metadata, constants, and note counts are synced from [Arcaea Fan Wiki (Miraheze)](https://arcaea.miraheze.org/) under **CC BY-SA 4.0** (`Data:Songlist.json`, `Data:ChartConstant.json`, `Data:NoteCounts.json`, `Data:Packlist.json`).
-- Server-side note count discrepancy overrides are referenced from [Bilibili Column opus/1260437262033747971](https://www.bilibili.com/opus/1260437262033747971).
+- **Source Code**: Licensed under the [MIT License](./LICENSE).
+- **Chart Data (`public/data/charts.json`)**: Derived from [Arcaea Fan Wiki (Miraheze)](https://arcaea.miraheze.org/) (`Data:Songlist.json`, `Data:ChartConstant.json`, `Data:NoteCounts.json`, `Data:Packlist.json`) and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See [DATA_LICENSE.md](./DATA_LICENSE.md) for full attribution and the list of modifications (merged fields, excluded `PST`/`PRS`, mapped `ratingClassAlias = 1` to `INS`, omitted artwork/designer fields).
+- **Server Note Overrides (`src/data/serverNoteOverrides.ts`)**: Referenced from [Bilibili Column opus/1260437262033747971](https://www.bilibili.com/opus/1260437262033747971).
 - Official jacket artwork and logos are intentionally omitted.
 - Unofficial fan project, not affiliated with lowiro.

@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
-  "source": "Arcaea Fan Wiki (Miraheze, CC BY-SA 4.0)",
+  "source": "Arcaea Fan Wiki (Miraheze)",
+  "sourceUrl": "https://arcaea.miraheze.org/",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "modifications": "Merged Songlist, ChartConstant, NoteCounts, and Packlist; excluded PST/PRS; mapped ratingClassAlias=1 to INS; normalized songId keys; omitted artwork/credit fields.",
   "gameVersion": "7.3",
   "generatedAt": "2026-11-17T08:20:09Z",
-  "syncedAt": "2026-12-12T04:53:05.811Z",
+  "syncedAt": "2026-12-12T05:16:09.459Z",
   "songCount": 570,
   "chartCount": 760,
   "charts": [

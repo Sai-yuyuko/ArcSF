@@ -97,6 +97,13 @@ export interface AnalyzedChart {
   shinyRate: number;
   isPm: boolean;
   isFr: boolean;
+  /** True when PM with 0 small PUREs (Theoretical Max / 理论值). */
+  isMax: boolean;
+  /** True when score >= 9,800,000. */
+  isEx: boolean;
+  /** True when score >= 9,900,000. */
+  isExPlus: boolean;
+  grade: 'EX+' | 'EX' | 'AA' | 'A' | 'B' | 'C' | 'D';
   /** True only when PM AND exact integer check smallPure * 200 <= totalNotes passes. */
   isCleared995: boolean;
   /** Number of additional Shiny PUREs needed to hit >= 99.5% (null if not PM). */
@@ -112,16 +119,31 @@ export interface AnalysisSummary {
   matchedCount: number;
   unmatchedCount: number;
   pmCount: number;
+  maxCount: number;
   cleared995Count: number;
   pendingPmCount: number;
   nonPmCount: number;
+  notMaxCount: number;
+  notFrCount: number;
+  notExPlusCount: number;
+  notExCount: number;
   totalEstimatedLs: number;
 }
+
+export type GoalCategory =
+  | 'pending995'
+  | 'notMax'
+  | 'notPm'
+  | 'notFr'
+  | 'notExPlus'
+  | 'notEx'
+  | 'all';
 
 export type SortField =
   | 'neededShinyPure'
   | 'estimatedLs'
   | 'constant'
+  | 'score'
   | 'shinyRate'
   | 'smallPureCount'
   | 'title';

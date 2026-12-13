@@ -45,6 +45,16 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+export function getScoreGrade(score: number): AnalyzedChart['grade'] {
+  if (score >= 9_900_000) return 'EX+';
+  if (score >= 9_800_000) return 'EX';
+  if (score >= 9_500_000) return 'AA';
+  if (score >= 9_200_000) return 'A';
+  if (score >= 8_900_000) return 'B';
+  if (score >= 8_600_000) return 'C';
+  return 'D';
+}
+
 /**
  * Estimates Lost Score (LS) using the community-derived model:
  *   LS = (C / constantDivisor) * clamp((threshold - A) / span, 0, 1)
@@ -141,6 +151,10 @@ export function analyzeScores(
     const smallPureCount = Math.max(0, row.perfectCount - row.shinyPerfectCount);
     const isPm = totalNotes > 0 && row.nearCount === 0 && row.missCount === 0;
     const isFr = totalNotes > 0 && row.missCount === 0;
+    const isMax = isPm && smallPureCount === 0;
+    const isEx = row.score >= 9_800_000;
+    const isExPlus = row.score >= 9_900_000;
+    const grade = getScoreGrade(row.score);
 
     // Exact integer threshold check using effective server note count:
     // (smallPure + noteDelta) / serverNotes <= 0.005 <=> (smallPure + noteDelta) * 200 <= serverNotes
@@ -189,6 +203,10 @@ export function analyzeScores(
       shinyRate,
       isPm,
       isFr,
+      isMax,
+      isEx,
+      isExPlus,
+      grade,
       isCleared995,
       neededShinyPure,
       estimatedLs,
@@ -202,9 +220,14 @@ export function analyzeScores(
     matchedCount: charts.filter((c) => c.matched).length,
     unmatchedCount: charts.filter((c) => !c.matched).length,
     pmCount: charts.filter((c) => c.isPm).length,
+    maxCount: charts.filter((c) => c.isMax).length,
     cleared995Count: charts.filter((c) => c.isCleared995).length,
     pendingPmCount: charts.filter((c) => c.isPm && !c.isCleared995).length,
     nonPmCount: charts.filter((c) => !c.isPm).length,
+    notMaxCount: charts.filter((c) => !c.isMax).length,
+    notFrCount: charts.filter((c) => !c.isFr).length,
+    notExPlusCount: charts.filter((c) => !c.isExPlus).length,
+    notExCount: charts.filter((c) => !c.isEx).length,
     totalEstimatedLs: charts.reduce((acc, c) => acc + (c.estimatedLs ?? 0), 0),
   };
 

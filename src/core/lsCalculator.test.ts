@@ -224,4 +224,58 @@ describe('lsCalculator exact 99.5% integer rules', () => {
     expect(designant.isCleared995).toBe(false);
     expect(designant.neededShinyPure).toBe(5);
   });
+
+  it('classifies EX, EX+, FR, PM, and MAX flags and summary counts accurately', () => {
+    const scores: RawSt3Score[] = [
+      // MAX (theoretical)
+      {
+        songId: 'testsong1000',
+        songDifficulty: 2,
+        score: 10_001_000,
+        shinyPerfectCount: 1000,
+        perfectCount: 1000,
+        nearCount: 0,
+        missCount: 0,
+        date: 1,
+        clearType: 3,
+      },
+      // Non-EX, Non-FR (has miss, score < 9.8M)
+      {
+        songId: 'testsong999',
+        songDifficulty: 3,
+        score: 9_750_000,
+        shinyPerfectCount: 900,
+        perfectCount: 980,
+        nearCount: 10,
+        missCount: 9,
+        date: 1,
+        clearType: 1,
+      },
+    ];
+
+    const { charts, summary } = analyzeScores(scores, MOCK_DATASET);
+    const maxChart = charts.find((c) => c.songId === 'testsong1000')!;
+    const aaChart = charts.find((c) => c.songId === 'testsong999')!;
+
+    expect(maxChart.isMax).toBe(true);
+    expect(maxChart.isPm).toBe(true);
+    expect(maxChart.isFr).toBe(true);
+    expect(maxChart.isExPlus).toBe(true);
+    expect(maxChart.isEx).toBe(true);
+    expect(maxChart.grade).toBe('EX+');
+
+    expect(aaChart.isMax).toBe(false);
+    expect(aaChart.isPm).toBe(false);
+    expect(aaChart.isFr).toBe(false);
+    expect(aaChart.isExPlus).toBe(false);
+    expect(aaChart.isEx).toBe(false);
+    expect(aaChart.grade).toBe('AA');
+
+    expect(summary.maxCount).toBe(1);
+    expect(summary.notMaxCount).toBe(1);
+    expect(summary.nonPmCount).toBe(1);
+    expect(summary.notFrCount).toBe(1);
+    expect(summary.notExPlusCount).toBe(1);
+    expect(summary.notExCount).toBe(1);
+  });
 });

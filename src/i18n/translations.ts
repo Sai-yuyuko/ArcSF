@@ -22,8 +22,14 @@ export interface Translations {
   kpiPmSub: (pm: number, nonPm: number) => string;
   searchPlaceholder: string;
   allDifficulties: string;
-  filterPendingOnly: string;
   filterIncludeNonPm: string;
+  catPending995: string;
+  catNotMax: string;
+  catNotPm: string;
+  catNotFr: string;
+  catNotExPlus: string;
+  catNotEx: string;
+  catAll: string;
   sortPresetFewest: string;
   sortPresetHighestLs: string;
   formulaToggle: string;
@@ -35,12 +41,14 @@ export interface Translations {
   colSong: string;
   colDiff: string;
   colConstant: string;
+  colScore: string;
   colShinyTotal: string;
   colSmallMax: string;
   colShinyRate: string;
   colNeeded: string;
   colEstLs: string;
   colStatus: string;
+  statusMax: string;
   statusCleared: string;
   statusPmPending: string;
   statusFr: string;
@@ -87,8 +95,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     kpiPmSub: (pm, nonPm) => `PM ${pm} 首 · 非 PM ${nonPm} 首`,
     searchPlaceholder: '搜索曲名、曲师、曲包或 songId...',
     allDifficulties: '全部难度',
-    filterPendingOnly: '仅看未达 99.5%',
     filterIncludeNonPm: '包含未 PM',
+    catPending995: '未达 99.5%',
+    catNotMax: '未理论值',
+    catNotPm: '未 PM',
+    catNotFr: '未 FC (FR)',
+    catNotExPlus: '未 EX+',
+    catNotEx: '未 EX',
+    catAll: '全部成绩',
     sortPresetFewest: '按还差几个大 P ↑',
     sortPresetHighestLs: '按估算可回收 LS ↓',
     formulaToggle: 'LS 公式参数',
@@ -101,19 +115,21 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     colSong: '曲目',
     colDiff: '难度',
     colConstant: '定数',
+    colScore: '分数',
     colShinyTotal: '大 P / 物量',
     colSmallMax: '小 P / 上限',
     colShinyRate: '大 P 率',
     colNeeded: '还差大 P',
     colEstLs: '估算 LS',
     colStatus: '状态',
+    statusMax: '理论值',
     statusCleared: '已达标',
     statusPmPending: '待清',
     statusFr: 'FR',
     statusClear: '未 PM',
     neededUnit: (n) => `+${n} 大P`,
     emptyTableTitle: '当前筛选条件下没有符合的谱面',
-    emptyTableHint: '可以尝试取消「仅看未达 99.5%」、勾选「包含未 PM」或清空搜索关键词。',
+    emptyTableHint: '可以尝试切换上方分类、放宽难度筛选或清空搜索关键词。',
     unmatchedTitle: (count) => `发现 ${count} 条未匹配到定数的谱面记录`,
     unmatchedDesc: '通常是游戏新更新的曲目或特殊 songId，未计入估算 LS；你可以导入新版 charts.json。',
     showingCount: (shown, total) => `显示 ${shown} / ${total} 条成绩`,
@@ -153,8 +169,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     kpiPmSub: (pm, nonPm) => `${pm} PM · ${nonPm} Non-PM`,
     searchPlaceholder: 'Search title, artist, pack, or songId...',
     allDifficulties: 'All',
-    filterPendingOnly: 'Pending (< 99.5%) Only',
     filterIncludeNonPm: 'Include Non-PM',
+    catPending995: 'Pending (< 99.5%)',
+    catNotMax: 'Not MAX',
+    catNotPm: 'Not PM',
+    catNotFr: 'Not FR (FC)',
+    catNotExPlus: 'Not EX+',
+    catNotEx: 'Not EX',
+    catAll: 'All Scores',
     sortPresetFewest: 'Fewest Shiny P Needed ↑',
     sortPresetHighestLs: 'Highest Est. LS ↓',
     formulaToggle: 'LS Formula',
@@ -167,19 +189,21 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     colSong: 'Song',
     colDiff: 'Diff',
     colConstant: 'CC',
+    colScore: 'Score',
     colShinyTotal: 'Shiny P / Notes',
     colSmallMax: 'Small P / Max',
     colShinyRate: 'Shiny %',
     colNeeded: 'Needed',
     colEstLs: 'Est. LS',
     colStatus: 'Status',
+    statusMax: 'MAX',
     statusCleared: 'Cleared',
     statusPmPending: 'Pending',
     statusFr: 'FR',
     statusClear: 'Non-PM',
     neededUnit: (n) => `+${n} SP`,
     emptyTableTitle: 'No charts match the current filters',
-    emptyTableHint: 'Try turning off "Pending Only", enabling "Include Non-PM", or clearing your search.',
+    emptyTableHint: 'Try switching the category filter above, clearing difficulty filters, or clearing your search.',
     unmatchedTitle: (count) => `${count} chart record(s) did not match chart metadata`,
     unmatchedDesc:
       'Usually newly added songs or unmapped songIds. They are excluded from Est. LS until matched; you can load a newer charts.json.',

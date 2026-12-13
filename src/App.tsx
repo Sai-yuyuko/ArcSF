@@ -29,6 +29,7 @@ import {
   type ChartDataset,
   DEFAULT_LS_FORMULA,
   type DifficultyCode,
+  type GoalCategory,
   type LsFormulaConfig,
   type RawSt3Score,
   type SortDirection,
@@ -113,7 +114,7 @@ export default function App() {
   // Filters & sorting
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDiffs, setSelectedDiffs] = useState<DifficultyCode[]>([]);
-  const [pendingOnly, setPendingOnly] = useState(true);
+  const [goalCategory, setGoalCategory] = useState<GoalCategory>('pending995');
   const [includeNonPm, setIncludeNonPm] = useState(false);
   const [sortField, setSortField] = useState<SortField>('neededShinyPure');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -195,8 +196,29 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
 
     const filtered = analysis.charts.filter((chart) => {
-      if (pendingOnly && chart.isCleared995) return false;
-      if (!includeNonPm && !chart.isPm) return false;
+      switch (goalCategory) {
+        case 'pending995':
+          if (chart.isCleared995) return false;
+          if (!includeNonPm && !chart.isPm) return false;
+          break;
+        case 'notMax':
+          if (chart.isMax) return false;
+          break;
+        case 'notPm':
+          if (chart.isPm) return false;
+          break;
+        case 'notFr':
+          if (chart.isFr) return false;
+          break;
+        case 'notExPlus':
+          if (chart.isExPlus) return false;
+          break;
+        case 'notEx':
+          if (chart.isEx) return false;
+          break;
+        case 'all':
+          break;
+      }
       if (selectedDiffs.length > 0 && !selectedDiffs.includes(chart.difficulty)) {
         return false;
       }
@@ -228,6 +250,9 @@ export default function App() {
         case 'constant':
           primary = compareNullable(a.constant, b.constant);
           break;
+        case 'score':
+          primary = (a.score - b.score) * dir;
+          break;
         case 'shinyRate':
           primary = (a.shinyRate - b.shinyRate) * dir;
           break;
@@ -242,7 +267,7 @@ export default function App() {
       if (primary !== 0) return primary;
       return (b.constant ?? -1) - (a.constant ?? -1) || a.title.localeCompare(b.title);
     });
-  }, [analysis, searchQuery, selectedDiffs, pendingOnly, includeNonPm, sortField, sortDirection]);
+  }, [analysis, searchQuery, selectedDiffs, goalCategory, includeNonPm, sortField, sortDirection]);
 
   async function handleFile(file: File) {
     setParseError(null);
@@ -304,6 +329,26 @@ export default function App() {
     setSelectedDiffs((prev) =>
       prev.includes(diff) ? prev.filter((d) => d !== diff) : [...prev, diff]
     );
+  }
+
+  function handleSelectCategory(cat: GoalCategory) {
+    setGoalCategory(cat);
+    if (cat === 'notEx' || cat === 'notExPlus' || cat === 'notFr' || cat === 'notPm') {
+      if (sortField === 'neededShinyPure') {
+        setSortField('score');
+        setSortDirection('desc');
+      }
+    } else if (cat === 'notMax') {
+      if (sortField === 'neededShinyPure') {
+        setSortField('smallPureCount');
+        setSortDirection('asc');
+      }
+    } else if (cat === 'pending995') {
+      if (sortField === 'score') {
+        setSortField('neededShinyPure');
+        setSortDirection('asc');
+      }
+    }
   }
 
   function handleSort(field: SortField, defaultDir: SortDirection = 'asc') {
@@ -806,6 +851,54 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Goal Category Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {(
+                  [
+                    {
+                      id: 'pending995',
+                      label: t.catPending995,
+                      count: includeNonPm
+                        ? analysis.summary.pendingPmCount + analysis.summary.nonPmCount
+                        : analysis.summary.pendingPmCount,
+                    },
+                    { id: 'notMax', label: t.catNotMax, count: analysis.summary.notMaxCount },
+                    { id: 'notPm', label: t.catNotPm, count: analysis.summary.nonPmCount },
+                    { id: 'notFr', label: t.catNotFr, count: analysis.summary.notFrCount },
+                    {
+                      id: 'notExPlus',
+                      label: t.catNotExPlus,
+                      count: analysis.summary.notExPlusCount,
+                    },
+                    { id: 'notEx', label: t.catNotEx, count: analysis.summary.notExCount },
+                    { id: 'all', label: t.catAll, count: analysis.summary.totalScores },
+                  ] as Array<{ id: GoalCategory; label: string; count: number }>
+                ).map((cat) => {
+                  const active = goalCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleSelectCategory(cat.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                        active ? 'pill-btn-active' : 'pill-btn'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span
+                        className="rounded-full px-1.5 py-0.2 text-[10px] font-mono tabular-nums"
+                        style={{
+                          background: active ? 'var(--surface-input)' : 'var(--sakura-soft)',
+                          color: active ? 'var(--sakura)' : 'var(--text-muted)',
+                        }}
+                      >
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Difficulty Pills + Status Toggles */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -836,42 +929,34 @@ export default function App() {
                   })}
                 </div>
 
-                <div
-                  className="flex flex-wrap items-center gap-4 text-xs"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  <label className="inline-flex cursor-pointer items-center gap-2 select-none">
-                    <input
-                      type="checkbox"
-                      checked={pendingOnly}
-                      onChange={(e) => setPendingOnly(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded"
-                      style={{ accentColor: 'var(--sakura)' }}
-                    />
-                    {t.filterPendingOnly}
-                  </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2 select-none">
-                    <input
-                      type="checkbox"
-                      checked={includeNonPm}
-                      onChange={(e) => setIncludeNonPm(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded"
-                      style={{ accentColor: 'var(--sakura)' }}
-                    />
-                    {t.filterIncludeNonPm}
-                    {analysis.summary.nonPmCount > 0 && (
-                      <span
-                        className="rounded-full px-1.5 py-0.5 text-[10px] tabular-nums"
-                        style={{
-                          background: 'var(--sakura-soft)',
-                          color: 'var(--sakura)',
-                        }}
-                      >
-                        {analysis.summary.nonPmCount}
-                      </span>
-                    )}
-                  </label>
-                </div>
+                {goalCategory === 'pending995' && (
+                  <div
+                    className="flex flex-wrap items-center gap-4 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+                      <input
+                        type="checkbox"
+                        checked={includeNonPm}
+                        onChange={(e) => setIncludeNonPm(e.target.checked)}
+                        className="h-3.5 w-3.5 rounded"
+                        style={{ accentColor: 'var(--sakura)' }}
+                      />
+                      {t.filterIncludeNonPm}
+                      {analysis.summary.nonPmCount > 0 && (
+                        <span
+                          className="rounded-full px-1.5 py-0.5 text-[10px] tabular-nums"
+                          style={{
+                            background: 'var(--sakura-soft)',
+                            color: 'var(--sakura)',
+                          }}
+                        >
+                          {analysis.summary.nonPmCount}
+                        </span>
+                      )}
+                    </label>
+                  </div>
+                )}
               </div>
 
               {/* Collapsible LS Formula Settings */}
@@ -975,7 +1060,7 @@ export default function App() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+                  <table className="w-full min-w-[880px] border-collapse text-left text-sm">
                     <thead>
                       <tr
                         className="text-xs font-medium"
@@ -1004,6 +1089,16 @@ export default function App() {
                           >
                             {t.colConstant}
                             {renderSortIcon('constant')}
+                          </button>
+                        </th>
+                        <th className="px-3 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('score', 'desc')}
+                            className="inline-flex items-center gap-1 transition hover:opacity-80"
+                          >
+                            {t.colScore}
+                            {renderSortIcon('score')}
                           </button>
                         </th>
                         <th className="px-3 py-3 text-right">{t.colShinyTotal}</th>
@@ -1114,6 +1209,18 @@ export default function App() {
                           </td>
                           <td
                             className="px-3 py-3 text-right font-mono text-xs whitespace-nowrap tabular-nums"
+                            style={{
+                              color: chart.isMax
+                                ? 'var(--sakura)'
+                                : chart.isPm
+                                  ? 'var(--text-primary)'
+                                  : 'var(--text-secondary)',
+                            }}
+                          >
+                            {chart.score.toLocaleString('en-US')}
+                          </td>
+                          <td
+                            className="px-3 py-3 text-right font-mono text-xs whitespace-nowrap tabular-nums"
                             style={{ color: 'var(--text-secondary)' }}
                           >
                             {chart.shinyPerfectCount}{' '}
@@ -1188,7 +1295,18 @@ export default function App() {
                             )}
                           </td>
                           <td className="px-5 py-3 text-right whitespace-nowrap">
-                            {chart.isCleared995 ? (
+                            {chart.isMax ? (
+                              <span
+                                className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap"
+                                style={{
+                                  background: 'var(--sakura-soft)',
+                                  border: '1px solid var(--sakura-border)',
+                                  color: 'var(--sakura)',
+                                }}
+                              >
+                                {t.statusMax}
+                              </span>
+                            ) : chart.isCleared995 ? (
                               <span
                                 className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap"
                                 style={{
@@ -1220,7 +1338,8 @@ export default function App() {
                                 }}
                                 title={`FAR: ${chart.nearCount}, LOST: ${chart.missCount}`}
                               >
-                                {chart.isFr ? t.statusFr : t.statusClear} ({chart.nearCount}F/
+                                {chart.grade}
+                                {chart.isFr ? ` · ${t.statusFr}` : ''} ({chart.nearCount}F/
                                 {chart.missCount}L)
                               </span>
                             )}

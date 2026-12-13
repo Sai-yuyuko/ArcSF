@@ -6,17 +6,18 @@ A lightweight, local-first web tool for Arcaea players grinding **99.5% Shiny Pu
 
 All `st3` parsing runs **100% locally in your browser** via WebAssembly (`sql.js`). No backend server, no account credentials, and no save file uploads.
 
-## Features (v0.1)
+## Features
 
-- **Local `st3` Import**: Drag-and-drop or browse your local Arcaea `st3` SQLite save file (read-only).
+- **Local `st3` Import**: Drag-and-drop or browse your local Arcaea `st3` SQLite save file (read-only), with a built-in **"How to get st3?"** multi-platform export guide modal.
 - **Exact 99.5% Integer Check**: Uses exact integer arithmetic (`smallPure * 200 <= totalNotes`, i.e., `maxSmallPure = floor(N / 200)`) so charts around `99.496%` are never falsely marked as cleared.
+- **Server Note Count Overrides (50 Charts)**: Accounts for known client-vs-server note discrepancies (e.g., smoother arcs, special red notes, and charts requiring `MAX` for zero LS), based on data compiled in [Bilibili Column opus/1260437262033747971](https://www.bilibili.com/opus/1260437262033747971).
 - **Two Priority Sorts**:
   - **Fewest Shiny PUREs Needed (↑)**: Pick the easiest charts to push over 99.5% next.
   - **Highest Estimated Recoverable LS (↓)**: Pick the charts with the highest estimated ranking gain.
 - **Goal Category Filters**: Grouped filters for **Goal** (**Pending < 99.5%**, **Not MAX**), **Clear** (**Not PM**, **Not FR**), and **Grade** (**Not EX+**, **Not EX**), plus **All Scores**, with live counts (zero-count chips automatically dimmed) and a sortable **Score** column.
 - **Search & Filters**: Filter by song title/artist/pack/`songId` and ranked difficulties (`FTR`, `BYD`, `ETR`, `INS`; `PST`/`PRS` are excluded as they do not count toward `#200`).
 - **Configurable LS Formula**: Built-in community estimation model with adjustable parameters.
-- **Bilingual UI (中文 / EN)**: One-click language switcher.
+- **Bilingual UI & Dual Themes**: One-click **中文 / EN** language switcher and **Dark / Light** theme toggle.
 - **Instant Demo Mode**: Preview the full workflow without uploading a save file.
 - **Updatable Chart Database**: Uses an independent `public/data/charts.json` and supports loading custom `charts.json` overrides in the UI.
 

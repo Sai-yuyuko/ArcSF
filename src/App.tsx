@@ -851,57 +851,100 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Goal Category Pills */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {(
-                  [
-                    {
-                      id: 'pending995',
-                      label: t.catPending995,
-                      count: includeNonPm
-                        ? analysis.summary.pendingPmCount + analysis.summary.nonPmCount
-                        : analysis.summary.pendingPmCount,
-                    },
-                    { id: 'notMax', label: t.catNotMax, count: analysis.summary.notMaxCount },
-                    { id: 'notPm', label: t.catNotPm, count: analysis.summary.nonPmCount },
-                    { id: 'notFr', label: t.catNotFr, count: analysis.summary.notFrCount },
-                    {
-                      id: 'notExPlus',
-                      label: t.catNotExPlus,
-                      count: analysis.summary.notExPlusCount,
-                    },
-                    { id: 'notEx', label: t.catNotEx, count: analysis.summary.notExCount },
-                    { id: 'all', label: t.catAll, count: analysis.summary.totalScores },
-                  ] as Array<{ id: GoalCategory; label: string; count: number }>
-                ).map((cat) => {
-                  const active = goalCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => handleSelectCategory(cat.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                        active ? 'pill-btn-active' : 'pill-btn'
-                      }`}
-                    >
-                      <span>{cat.label}</span>
-                      <span
-                        className="rounded-full px-1.5 py-0.2 text-[10px] font-mono tabular-nums"
-                        style={{
-                          background: active ? 'var(--surface-input)' : 'var(--sakura-soft)',
-                          color: active ? 'var(--sakura)' : 'var(--text-muted)',
-                        }}
+              {/* Grouped Goal Category Pills */}
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 pt-0.5">
+                {(() => {
+                  const renderChip = (id: GoalCategory, label: string, count: number) => {
+                    const active = goalCategory === id;
+                    const dimmed = !active && count === 0;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => handleSelectCategory(id)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                          active ? 'pill-btn-active' : 'pill-btn'
+                        } ${dimmed ? 'opacity-45 hover:opacity-85' : ''}`}
                       >
-                        {cat.count}
-                      </span>
-                    </button>
+                        <span>{label}</span>
+                        <span
+                          className="rounded-full px-1.5 py-0.2 font-mono text-[10px] tabular-nums"
+                          style={{
+                            background: active ? 'var(--surface-input)' : 'var(--sakura-soft)',
+                            color: active ? 'var(--sakura)' : 'var(--text-muted)',
+                          }}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  };
+
+                  const divider = (
+                    <span
+                      className="hidden h-4 w-px sm:inline-block"
+                      style={{ background: 'var(--divider)' }}
+                      aria-hidden="true"
+                    />
                   );
-                })}
+
+                  const pendingCount = includeNonPm
+                    ? analysis.summary.pendingPmCount + analysis.summary.nonPmCount
+                    : analysis.summary.pendingPmCount;
+
+                  return (
+                    <>
+                      {renderChip('all', t.catAll, analysis.summary.totalScores)}
+
+                      {divider}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="text-[11px] font-medium"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {t.groupGoal}:
+                        </span>
+                        {renderChip('pending995', t.catPending995, pendingCount)}
+                        {renderChip('notMax', t.catNotMax, analysis.summary.notMaxCount)}
+                      </div>
+
+                      {divider}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="text-[11px] font-medium"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {t.groupClear}:
+                        </span>
+                        {renderChip('notPm', t.catNotPm, analysis.summary.nonPmCount)}
+                        {renderChip('notFr', t.catNotFr, analysis.summary.notFrCount)}
+                      </div>
+
+                      {divider}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="text-[11px] font-medium"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {t.groupGrade}:
+                        </span>
+                        {renderChip('notExPlus', t.catNotExPlus, analysis.summary.notExPlusCount)}
+                        {renderChip('notEx', t.catNotEx, analysis.summary.notExCount)}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Difficulty Pills + Status Toggles */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className="text-[11px] font-medium"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {t.groupDiff}:
+                  </span>
                   <button
                     type="button"
                     onClick={() => setSelectedDiffs([])}

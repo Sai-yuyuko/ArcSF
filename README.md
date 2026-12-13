@@ -13,7 +13,7 @@ All `st3` parsing runs **100% locally in your browser** via WebAssembly (`sql.js
 - **Two Priority Sorts**:
   - **Fewest Shiny PUREs Needed (↑)**: Pick the easiest charts to push over 99.5% next.
   - **Highest Estimated Recoverable LS (↓)**: Pick the charts with the highest estimated ranking gain.
-- **Goal Category Filters**: Quickly filter by **Pending (< 99.5%)**, **Not MAX (理论值)**, **Not PM**, **Not FR / FC**, **Not EX+**, **Not EX**, or **All Scores**, with live counts on each category pill and a sortable **Score** column.
+- **Goal Category Filters**: Grouped filters for **Goal** (**Pending < 99.5%**, **Not MAX**), **Clear** (**Not PM**, **Not FR**), and **Grade** (**Not EX+**, **Not EX**), plus **All Scores**, with live counts (zero-count chips automatically dimmed) and a sortable **Score** column.
 - **Search & Filters**: Filter by song title/artist/pack/`songId` and ranked difficulties (`FTR`, `BYD`, `ETR`, `INS`; `PST`/`PRS` are excluded as they do not count toward `#200`).
 - **Configurable LS Formula**: Built-in community estimation model with adjustable parameters.
 - **Bilingual UI (中文 / EN)**: One-click language switcher.

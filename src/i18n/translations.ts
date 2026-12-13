@@ -30,6 +30,10 @@ export interface Translations {
   catNotExPlus: string;
   catNotEx: string;
   catAll: string;
+  groupGoal: string;
+  groupClear: string;
+  groupGrade: string;
+  groupDiff: string;
   sortPresetFewest: string;
   sortPresetHighestLs: string;
   formulaToggle: string;
@@ -99,10 +103,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     catPending995: '未达 99.5%',
     catNotMax: '未理论值',
     catNotPm: '未 PM',
-    catNotFr: '未 FC (FR)',
+    catNotFr: '未 FR',
     catNotExPlus: '未 EX+',
     catNotEx: '未 EX',
     catAll: '全部成绩',
+    groupGoal: '目标',
+    groupClear: '灯',
+    groupGrade: '评级',
+    groupDiff: '难度',
     sortPresetFewest: '按还差几个大 P ↑',
     sortPresetHighestLs: '按估算可回收 LS ↓',
     formulaToggle: 'LS 公式参数',
@@ -173,10 +181,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     catPending995: 'Pending (< 99.5%)',
     catNotMax: 'Not MAX',
     catNotPm: 'Not PM',
-    catNotFr: 'Not FR (FC)',
+    catNotFr: 'Not FR',
     catNotExPlus: 'Not EX+',
     catNotEx: 'Not EX',
     catAll: 'All Scores',
+    groupGoal: 'Goal',
+    groupClear: 'Clear',
+    groupGrade: 'Grade',
+    groupDiff: 'Diff',
     sortPresetFewest: 'Fewest Shiny P Needed ↑',
     sortPresetHighestLs: 'Highest Est. LS ↓',
     formulaToggle: 'LS Formula',
